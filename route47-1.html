@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Route 47 — Taste the Difference</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --flame: #E8600A;
+    --gold:  #D4A017;
+    --cream: #F5EDD6;
+    --smoke: #1A1714;
+    --ash:   #2B2521;
+    --ember: #3D2B1A;
+    --rust:  #8B2500;
+    --text:  #C9B99A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--smoke);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── PAGE LOADER ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0d0b09;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem; letter-spacing: 0.1em;
+    color: var(--gold);
+    animation: loaderPulse 1.2s ease-in-out infinite alternate;
+  }
+  .loader-logo span { color: var(--flame); }
+  .loader-bar {
+    width: 160px; height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px; margin-top: 1.2rem; overflow: hidden;
+  }
+  .loader-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--flame), var(--gold));
+    border-radius: 2px;
+    animation: loaderFill 1.4s ease forwards;
+  }
+  @keyframes loaderPulse { from { opacity: 0.4; } to { opacity: 1; } }
+  @keyframes loaderFill { from { width: 0; } to { width: 100%; } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw; height: 64px;
+    background: rgba(20,15,12,0);
+    backdrop-filter: blur(0px);
+    border-bottom: 1px solid rgba(212,160,23,0);
+    transition: background 0.5s, backdrop-filter 0.5s, border-color 0.5s;
+  }
+  nav.scrolled {
+    background: rgba(20,15,12,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgba(212,160,23,0.18);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem; letter-spacing: 0.12em; color: var(--gold);
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.6s 0.2s, transform 0.6s 0.2s;
+  }
+  .nav-logo.visible { opacity: 1; transform: none; }
+  .nav-logo span { color: var(--flame); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul li {
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  nav ul li.visible { opacity: 1; transform: none; }
+  nav ul a {
+    color: var(--text); text-decoration: none;
+    font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase;
+    position: relative; padding-bottom: 2px;
+    transition: color 0.25s;
+  }
+  nav ul a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  nav ul a:hover { color: var(--gold); }
+  nav ul a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--flame); color: #fff !important;
+    padding: 0.45rem 1.1rem; border-radius: 3px;
+    font-weight: 600; letter-spacing: 0.08em;
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s !important;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover {
+    background: var(--gold) !important; color: var(--smoke) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(232,96,10,0.4);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 5vw 60px;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 80%, rgba(232,96,10,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(139,37,0,0.35) 0%, transparent 60%),
+      var(--smoke);
+  }
+  /* animated road stripe */
+  .hero::before {
+    content: '';
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 55%;
+    background: repeating-linear-gradient(to bottom, var(--gold) 0 28px, transparent 28px 60px);
+    opacity: 0.22;
+    animation: roadScroll 2s linear infinite;
+  }
+  @keyframes roadScroll {
+    from { background-position: 0 0; }
+    to   { background-position: 0 88px; }
+  }
+
+  /* ember particles canvas */
+  #particles { position: absolute; inset: 0; pointer-events: none; }
+
+  .hero-inner { position: relative; z-index: 2; }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid var(--gold); color: var(--gold);
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    padding: 0.35rem 1.1rem; border-radius: 2px; margin-bottom: 1.4rem;
+    opacity: 0; transform: translateY(16px);
+    animation: fadeUp 0.7s 1.5s ease forwards;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 13vw, 10rem);
+    line-height: 0.88; letter-spacing: 0.04em; color: #fff;
+    margin-bottom: 0.15em;
+    opacity: 0; transform: translateY(30px);
+    animation: fadeUp 0.8s 1.7s ease forwards;
+  }
+  .hero h1 .num {
+    color: var(--flame); display: block; font-size: 1.3em;
+    text-shadow: 0 0 60px rgba(232,96,10,0.6);
+    animation: flamePulse 3s 2.5s ease-in-out infinite alternate;
+  }
+  @keyframes flamePulse {
+    from { text-shadow: 0 0 40px rgba(232,96,10,0.5); }
+    to   { text-shadow: 0 0 90px rgba(232,96,10,0.9), 0 0 140px rgba(139,37,0,0.4); }
+  }
+  .hero-sub {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.1rem, 3vw, 1.9rem);
+    letter-spacing: 0.25em; color: var(--gold); margin-bottom: 1.8rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.7s 2.0s ease forwards;
+  }
+  .hero p {
+    max-width: 480px; margin: 0 auto 2.5rem;
+    font-size: 0.95rem; line-height: 1.75; color: var(--text);
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.7s 2.2s ease forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.7s 2.4s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn-primary {
+    background: var(--flame); color: #fff;
+    padding: 0.85rem 2.2rem; border: none; border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.12em;
+    cursor: pointer; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.3s;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transition: left 0.45s ease;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(232,96,10,0.5); }
+  .btn-primary:hover::before { left: 100%; }
+
+  .btn-outline {
+    background: transparent; color: var(--gold);
+    padding: 0.85rem 2.2rem;
+    border: 1px solid var(--gold); border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.12em;
+    cursor: pointer; text-decoration: none;
+    transition: background 0.25s, color 0.25s, transform 0.2s, box-shadow 0.3s;
+  }
+  .btn-outline:hover {
+    background: var(--gold); color: var(--smoke);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(212,160,23,0.3);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-left {
+    opacity: 0; transform: translateX(-40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal-left.visible { opacity: 1; transform: none; }
+  .reveal-right {
+    opacity: 0; transform: translateX(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal-right.visible { opacity: 1; transform: none; }
+  .stagger > * {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .stagger > *.visible { opacity: 1; transform: none; }
+
+  /* ── SECTION ── */
+  section { padding: 90px 5vw; }
+  .section-label {
+    font-size: 0.68rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--flame); margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    color: #fff; letter-spacing: 0.06em; line-height: 1.05; margin-bottom: 0.5rem;
+  }
+  .divider {
+    width: 0; height: 3px;
+    background: linear-gradient(90deg, var(--flame), var(--gold));
+    border-radius: 2px; margin-bottom: 2rem;
+    transition: width 0.9s ease;
+  }
+  .divider.visible { width: 48px; }
+
+  /* ── INFO STRIP ── */
+  .info-strip {
+    background: var(--ember);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 3rem;
+    padding: 2.5rem 5vw;
+    border-top: 1px solid rgba(212,160,23,0.12);
+    border-bottom: 1px solid rgba(212,160,23,0.12);
+  }
+  .info-item { text-align: center; }
+  .info-icon {
+    font-size: 1.4rem; margin-bottom: 0.4rem;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .info-item:hover .info-icon { transform: scale(1.3) rotate(-5deg); }
+  .info-label {
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--flame); margin-bottom: 0.2rem;
+  }
+  .info-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem; letter-spacing: 0.1em; color: var(--cream);
+  }
+
+  /* ── BURGERS ── */
+  #burgers { background: var(--ash); }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem; margin-top: 0.5rem;
+  }
+  .menu-card {
+    background: var(--ember);
+    border: 1px solid rgba(212,160,23,0.1);
+    border-radius: 6px; padding: 1.6rem 1.4rem;
+    position: relative;
+    transition: transform 0.3s cubic-bezier(.22,.68,0,1.2), border-color 0.3s, box-shadow 0.3s;
+  }
+  .menu-card::after {
+    content: '';
+    position: absolute; inset: 0; border-radius: 6px;
+    background: radial-gradient(circle at 50% 0%, rgba(232,96,10,0.12), transparent 70%);
+    opacity: 0; transition: opacity 0.35s;
+  }
+  .menu-card:hover { transform: translateY(-6px) scale(1.01); border-color: rgba(212,160,23,0.4); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+  .menu-card:hover::after { opacity: 1; }
+  .card-badge {
+    position: absolute; top: -1px; right: 1.2rem;
+    background: var(--flame); color: #fff;
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.25rem 0.6rem; border-radius: 0 0 4px 4px;
+    animation: badgePulse 2s ease-in-out infinite;
+  }
+  @keyframes badgePulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(232,96,10,0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(232,96,10,0); }
+  }
+  .card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.25rem; letter-spacing: 0.08em;
+    color: var(--cream); margin-bottom: 0.45rem;
+  }
+  .card-desc { font-size: 0.8rem; line-height: 1.6; color: var(--text); margin-bottom: 1rem; }
+  .card-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; color: var(--gold); letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .menu-card:hover .card-price { color: var(--flame); }
+
+  /* ── PIZZAS ── */
+  #pizzas { background: var(--smoke); }
+  .pizza-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .tier-box {
+    background: var(--ember);
+    border: 1px solid rgba(212,160,23,0.12); border-radius: 6px; padding: 1.4rem;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .tier-box:hover { border-color: rgba(212,160,23,0.4); transform: translateY(-3px); }
+  .tier-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.8rem;
+  }
+  .tier-prices { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .tier-price-item { text-align: center; }
+  .tier-price-item .size { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); }
+  .tier-price-item .amount {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--cream);
+    transition: color 0.2s;
+  }
+  .tier-box:hover .amount { color: var(--gold); }
+
+  .pizza-table-wrap { overflow-x: auto; margin-top: 1rem; }
+  .pizza-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .pizza-table thead tr { border-bottom: 1px solid var(--gold); }
+  .pizza-table th {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem; letter-spacing: 0.15em; color: var(--gold);
+    padding: 0.6rem 1rem; text-align: left;
+  }
+  .pizza-table td {
+    padding: 0.75rem 1rem; color: var(--text);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s, color 0.2s;
+  }
+  .pizza-table tr { transition: background 0.2s; }
+  .pizza-table tr:hover td { background: rgba(212,160,23,0.07); color: var(--cream); }
+  .pizza-table .pizza-name { color: var(--cream); font-weight: 500; }
+  .badge-new {
+    background: var(--rust); color: #fff;
+    font-size: 0.6rem; letter-spacing: 0.15em; padding: 0.15rem 0.4rem;
+    border-radius: 2px; text-transform: uppercase; margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+
+  /* ── APPETIZERS ── */
+  #appetizers { background: var(--ash); }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem; margin-top: 0.5rem;
+  }
+  .app-item {
+    background: var(--ember); border-radius: 5px;
+    padding: 1.1rem 1.2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .app-item:hover {
+    border-color: rgba(232,96,10,0.4);
+    transform: translateX(5px);
+    box-shadow: -4px 0 0 var(--flame);
+  }
+  .app-name { font-size: 0.88rem; color: var(--cream); font-weight: 500; }
+  .app-sub { font-size: 0.72rem; color: var(--text); margin-top: 0.2rem; }
+  .app-price {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; color: var(--gold);
+    flex-shrink: 0; margin-left: 1rem;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .app-item:hover .app-price { color: var(--flame); transform: scale(1.1); }
+
+  .fries-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .fries-card {
+    flex: 1 1 200px;
+    background: linear-gradient(135deg, var(--rust) 0%, var(--ember) 100%);
+    border-radius: 6px; padding: 1.3rem 1.4rem;
+    border: 1px solid rgba(232,96,10,0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .fries-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(139,37,0,0.5); }
+
+  /* ── DRINKS ── */
+  #drinks { background: var(--smoke); }
+  .drinks-grid { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .drink-chip {
+    background: var(--ember); border-radius: 40px;
+    padding: 0.7rem 1.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    border: 1px solid rgba(212,160,23,0.1);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .drink-chip:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(212,160,23,0.2);
+  }
+  .drink-name { color: var(--cream); font-size: 0.9rem; font-weight: 500; }
+  .drink-price {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--gold);
+    transition: color 0.2s;
+  }
+  .drink-chip:hover .drink-price { color: var(--flame); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0F0D0B;
+    padding: 3rem 5vw 2rem; text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .footer-logo span { color: var(--flame); }
+  .footer-tagline {
+    font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--text); margin-bottom: 1.8rem;
+  }
+  .footer-links { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; font-size: 0.82rem; color: var(--text); }
+  .footer-links span { transition: color 0.2s; cursor: default; }
+  .footer-links span:hover { color: var(--gold); }
+  footer p { font-size: 0.75rem; color: rgba(201,185,154,0.35); margin-top: 2rem; }
+
+  /* ── GOLD LINE SEPARATOR ── */
+  .gold-sep {
+    height: 1px; margin: 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.25;
+  }
+
+  @media (max-width: 680px) {
+    nav ul { display: none; }
+    .pizza-tiers { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">ROUTE <span>47</span></div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- PARTICLES -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo" id="navLogo">Route <span>47</span></div>
+  <ul id="navLinks">
+    <li><a href="#burgers">Burgers</a></li>
+    <li><a href="#pizzas">Pizza</a></li>
+    <li><a href="#appetizers">Starters</a></li>
+    <li><a href="#drinks">Drinks</a></li>
+    <li><a href="tel:03390904747" class="nav-cta">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-badge">Premium Taste · Biker Soul · Lahore</div>
+    <h1>ROUTE <span class="num">47</span></h1>
+    <div class="hero-sub">Taste the Difference</div>
+    <p>Signature chicken burgers, loaded fries, wood-fired pizzas — crafted for those who ride hard and eat harder. C Block Market, DHA Phase 5, Lahore.</p>
+    <div class="hero-btns">
+      <a href="#burgers" class="btn-primary">See the Menu</a>
+      <a href="tel:03390904747" class="btn-outline">Call to Order</a>
+    </div>
+  </div>
+</section>
+
+<!-- INFO STRIP -->
+<div class="info-strip stagger">
+  <div class="info-item">
+    <span class="info-icon">📍</span>
+    <div class="info-label">Location</div>
+    <div class="info-value">C Block Market, DHA Phase 5</div>
+  </div>
+  <div class="info-item">
+    <span class="info-icon">📞</span>
+    <div class="info-label">Phone</div>
+    <div class="info-value">033-90904747</div>
+  </div>
+  <div class="info-item">
+    <span class="info-icon">📱</span>
+    <div class="info-label">Follow Us</div>
+    <div class="info-value">@route4t7</div>
+  </div>
+  <div class="info-item">
+    <span class="info-icon">🍕</span>
+    <div class="info-label">Half &amp; Half</div>
+    <div class="info-value">Available on Select Pizzas</div>
+  </div>
+</div>
+
+<div class="gold-sep"></div>
+
+<!-- BURGERS -->
+<section id="burgers">
+  <div class="reveal"><div class="section-label">Signature</div></div>
+  <div class="reveal"><div class="section-title">Chicken Burgers</div></div>
+  <div class="divider reveal"></div>
+  <div class="menu-grid stagger">
+    <div class="menu-card">
+      <div class="card-badge">🔥 Hot</div>
+      <div class="card-name">Hot Cheetos Burger</div>
+      <div class="card-desc">Big thigh chicken coated in our signature Hot Cheetos blend, cheese slice, pickles &amp; special chipotle sauce.</div>
+      <div class="card-price">Rs 1050</div>
+    </div>
+    <div class="menu-card">
+      <div class="card-name">Korean Sweet Chilli Burger</div>
+      <div class="card-desc">Crispy chicken thigh dipped in Korean sweet chilli sauce with cheese slice, pickles &amp; chipotle sauce.</div>
+      <div class="card-price">Rs 950</div>
+    </div>
+    <div class="menu-card">
+      <div class="card-name">Texas Style Chicken Burger</div>
+      <div class="card-desc">Crispy chicken thigh coated in Texas BBQ sauce with cheese slice, pickles, iceberg lettuce &amp; chipotle sauce.</div>
+      <div class="card-price">Rs 890</div>
+    </div>
+    <div class="menu-card">
+      <div class="card-name">Classic Chicken Burger</div>
+      <div class="card-desc">Breaded chicken thigh with cheese slice, pickles, iceberg lettuce &amp; chipotle sauce.</div>
+      <div class="card-price">Rs 750</div>
+    </div>
+    <div class="menu-card">
+      <div class="card-name">Honey Ranch Burger</div>
+      <div class="card-desc">Breaded chicken thigh with cheese slice, pickles, iceberg lettuce &amp; honey mustard sauce.</div>
+      <div class="card-price">Rs 790</div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-sep"></div>
+
+<!-- PIZZAS -->
+<section id="pizzas">
+  <div class="reveal"><div class="section-label">Wood-Fired</div></div>
+  <div class="reveal"><div class="section-title">Pizzas</div></div>
+  <div class="divider reveal"></div>
+
+  <div class="pizza-tiers stagger">
+    <div class="tier-box">
+      <div class="tier-title">Special Pizzas</div>
+      <div class="tier-prices">
+        <div class="tier-price-item"><div class="size">Small</div><div class="amount">599</div></div>
+        <div class="tier-price-item"><div class="size">Medium</div><div class="amount">1350</div></div>
+        <div class="tier-price-item"><div class="size">Large</div><div class="amount">1899</div></div>
+      </div>
+    </div>
+    <div class="tier-box">
+      <div class="tier-title">Premium Pizzas</div>
+      <div class="tier-prices">
+        <div class="tier-price-item"><div class="size">Medium</div><div class="amount">1450</div></div>
+        <div class="tier-price-item"><div class="size">Large</div><div class="amount">1999</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pizza-table-wrap reveal" style="margin-top:2rem;">
+    <table class="pizza-table">
+      <thead><tr><th>Pizza</th><th>Tier</th><th>Sauce Options</th></tr></thead>
+      <tbody>
+        <tr><td class="pizza-name">BBQ Chicken <span class="badge-new">New</span></td><td>Special</td><td>Signature / Chipotle / BBQ</td></tr>
+        <tr><td class="pizza-name">Pepperoni 🌶️</td><td>Special</td><td>Signature / Chipotle / BBQ</td></tr>
+        <tr><td class="pizza-name">Just Cheese 🌿</td><td>Special</td><td>Signature / Chipotle / BBQ</td></tr>
+        <tr><td class="pizza-name">Veg Classic 🌿</td><td>Special</td><td>Signature / Chipotle / BBQ</td></tr>
+        <tr><td class="pizza-name">Spicy Ranch 🌿</td><td>Special</td><td>Signature / Chipotle / BBQ</td></tr>
+        <tr><td class="pizza-name">Crown Crust</td><td>Premium</td><td>—</td></tr>
+        <tr><td class="pizza-name">Route Special</td><td>Premium</td><td>—</td></tr>
+        <tr><td class="pizza-name">Texas Style (Thin Crust)</td><td>Premium</td><td>—</td></tr>
+        <tr><td class="pizza-name">Route Beef (Thin Crust)</td><td>Premium</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:2rem; display:flex; gap:1.5rem; flex-wrap:wrap;" class="stagger">
+    <div class="tier-box" style="flex:1 1 220px;">
+      <div class="tier-title">Extra Toppings</div>
+      <div class="tier-prices">
+        <div class="tier-price-item"><div class="size">Small</div><div class="amount">50</div></div>
+        <div class="tier-price-item"><div class="size">Medium</div><div class="amount">100</div></div>
+        <div class="tier-price-item"><div class="size">Large</div><div class="amount">200</div></div>
+      </div>
+      <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--text);">Extra Cheese / Chicken</div>
+    </div>
+    <div class="tier-box" style="flex:1 1 220px;">
+      <div class="tier-title">Stuffed Crust</div>
+      <div class="tier-prices">
+        <div class="tier-price-item"><div class="size">Medium</div><div class="amount">150</div></div>
+        <div class="tier-price-item"><div class="size">Large</div><div class="amount">300</div></div>
+      </div>
+      <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--text);">Kebab / Cheese Stuffed Crust</div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-sep"></div>
+
+<!-- APPETIZERS -->
+<section id="appetizers">
+  <div class="reveal"><div class="section-label">Starters</div></div>
+  <div class="reveal"><div class="section-title">Appetizers</div></div>
+  <div class="divider reveal"></div>
+  <p class="reveal" style="font-size:0.8rem; color:var(--text); margin-bottom:1.5rem;">All tenders served with fries &amp; dip.</p>
+  <div class="app-grid stagger">
+    <div class="app-item"><div><div class="app-name">Hot Cheetos Tenders 🔥</div></div><div class="app-price">950</div></div>
+    <div class="app-item"><div><div class="app-name">Sweet Chilli Tenders 🔥</div></div><div class="app-price">890</div></div>
+    <div class="app-item"><div><div class="app-name">Plain Tenders</div></div><div class="app-price">850</div></div>
+    <div class="app-item"><div><div class="app-name">Cheese Garlic Pie</div></div><div class="app-price">550</div></div>
+    <div class="app-item"><div><div class="app-name">Nuggets (6 pcs)</div></div><div class="app-price">480</div></div>
+    <div class="app-item"><div><div class="app-name">Baked Wings (6 pcs)</div></div><div class="app-price">550</div></div>
+    <div class="app-item"><div><div class="app-name">Plain Fries</div><div class="app-sub">With Dip</div></div><div class="app-price">350</div></div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <div class="reveal"><div class="section-label">Fan Favourite</div></div>
+    <div class="reveal"><div class="section-title" style="font-size:2rem;">Loaded Fries</div></div>
+    <div class="divider reveal"></div>
+    <div class="fries-row stagger">
+      <div class="fries-card"><div class="card-name">Texas Style Loaded Fries 🔥</div><div class="card-price" style="font-family:'Bebas Neue';font-size:1.5rem;color:var(--gold);">Rs 850</div></div>
+      <div class="fries-card"><div class="card-name">Flaming Cheetos Loaded Fries 🔥</div><div class="card-price" style="font-family:'Bebas Neue';font-size:1.5rem;color:var(--gold);">Rs 850</div></div>
+      <div class="fries-card"><div class="card-name">Beef Loaded Fries</div><div class="card-price" style="font-family:'Bebas Neue';font-size:1.5rem;color:var(--gold);">Rs 950</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-sep"></div>
+
+<!-- DRINKS -->
+<section id="drinks">
+  <div class="reveal"><div class="section-label">Beverages</div></div>
+  <div class="reveal"><div class="section-title">Drinks</div></div>
+  <div class="divider reveal"></div>
+  <div class="drinks-grid stagger">
+    <div class="drink-chip"><div class="drink-name">Pepsi</div><div class="drink-price">Rs 150</div></div>
+    <div class="drink-chip"><div class="drink-name">Water</div><div class="drink-price">Rs 100</div></div>
+    <div class="drink-chip"><div class="drink-name">Pineapple Mint</div><div class="drink-price">Rs 390</div></div>
+    <div class="drink-chip"><div class="drink-name">Peach Mint</div><div class="drink-price">Rs 390</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo reveal">ROUTE <span>47</span></div>
+  <div class="footer-tagline reveal">Premium Taste · Biker Soul · Route 47</div>
+  <div class="footer-links reveal">
+    <span>📍 C Block Market, DHA Phase 5, Lahore</span>
+    <span>📞 033-90904747</span>
+    <span>📱 @route4t7</span>
+  </div>
+  <p>© 2024 Route 47. All rights reserved.</p>
+</footer>
+
+<script>
+/* ── LOADER ── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    // trigger nav entry
+    document.getElementById('navLogo').classList.add('visible');
+    document.querySelectorAll('#navLinks li').forEach((li, i) => {
+      setTimeout(() => li.classList.add('visible'), i * 80);
+    });
+  }, 1500);
+});
+
+/* ── NAV scroll effect ── */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // stagger children
+      if (entry.target.classList.contains('stagger')) {
+        entry.target.querySelectorAll(':scope > *').forEach((child, i) => {
+          setTimeout(() => child.classList.add('visible'), i * 100);
+        });
+      }
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .divider, .stagger').forEach(el => {
+  observer.observe(el);
+});
+
+/* ── EMBER PARTICLES ── */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#E8600A','#D4A017','#FF8C40','#FFC060','#FF4500'];
+const particles = Array.from({length: 55}, () => makeParticle());
+
+function makeParticle() {
+  return {
+    x: Math.random() * W,
+    y: H + Math.random() * 60,
+    vx: (Math.random() - 0.5) * 0.6,
+    vy: -(0.4 + Math.random() * 1.1),
+    r: 1 + Math.random() * 2.5,
+    alpha: 0.15 + Math.random() * 0.5,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    life: 0,
+    maxLife: 120 + Math.random() * 120,
+  };
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  for (let p of particles) {
+    p.life++;
+    p.x += p.vx + Math.sin(p.life * 0.04) * 0.3;
+    p.y += p.vy;
+    const progress = p.life / p.maxLife;
+    const alpha = p.alpha * Math.sin(Math.PI * progress);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+    if (p.life >= p.maxLife || p.y < -10) Object.assign(p, makeParticle(), { x: Math.random() * W });
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
